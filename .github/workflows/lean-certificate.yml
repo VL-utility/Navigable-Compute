@@ -1,0 +1,50 @@
+name: NCR-006 Lean certificate interoperability
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+  schedule:
+    - cron: "19 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lean-certificate:
+    name: Replay NCR-006 certificate in Lean
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Navigable-Compute
+        uses: actions/checkout@v4
+
+      - name: Check out VL-Math proof kernel
+        uses: actions/checkout@v4
+        with:
+          repository: VL-utility/VL-Math
+          ref: main
+          path: VL-Math
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test certificate producer and independent audit
+        run: python -m unittest discover -s tests -p "test_lean_affine_certificate.py" -v
+
+      - name: Build pinned VL-Math proof kernel
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: VL-Math
+          use-mathlib-cache: true
+          build: true
+
+      - name: Generate canonical NCR-006 certificate as Lean source
+        run: python ncr006_lean_certificate_demo.py --output VL-Math/NCR006GeneratedCertificate.lean
+
+      - name: Ask Lean to verify the exact producer packet
+        working-directory: VL-Math
+        run: lake env lean NCR006GeneratedCertificate.lean
