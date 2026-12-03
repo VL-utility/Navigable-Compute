@@ -651,3 +651,23 @@ theorem certificate_transition_exact
 
 end {namespace}
 """
+
+
+def encode_lean_certificate(
+    source: SymbolicSource,
+    certificate: LeanBinaryAffineCertificate,
+) -> bytes:
+    """Canonical source-bound wire encoding with independent semantic replay."""
+    return certificate.encode(source)
+
+
+def certificate_summary(certificate: LeanBinaryAffineCertificate) -> dict:
+    return {
+        "rank": certificate.rank,
+        "width": certificate.width,
+        "right_inverse_rows": list(certificate.right_inverse_rows),
+        "witness_term_count": sum(
+            len(row) for row in certificate.future_witnesses
+        ),
+        "quotient_sha256": certificate.quotient_sha256,
+    }
