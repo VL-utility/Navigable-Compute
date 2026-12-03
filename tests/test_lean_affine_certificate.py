@@ -26,6 +26,26 @@ def two_bit_shear():
     )
 
 
+def large_hidden_source(width=128, observed=3):
+    hidden = width - observed
+    generators = []
+    for g in range(observed):
+        shift = (1, 7, 13)[g] % hidden
+        rows = [1 << i for i in range(width)]
+        for i in range(observed, width):
+            rows[i] = 1 << (observed + ((i - observed + shift) % hidden))
+        rows[observed] ^= 1 << ((g + 1) % observed)
+        generators.append(
+            AffineMap(tuple(rows), (1 << g) | (1 << (observed + shift)))
+        )
+    return SymbolicSource(
+        width,
+        tuple(generators),
+        tuple(1 << i for i in range(observed)),
+        "lean-certificate-128-bit-hidden-family",
+    )
+
+
 class LeanAffineCertificateTests(unittest.TestCase):
     def test_shear_exports_canonical_basis_and_right_inverse(self):
         source = two_bit_shear()
@@ -98,6 +118,22 @@ class LeanAffineCertificateTests(unittest.TestCase):
         self.assertIn("certificate_rows_exact", lean)
         self.assertIn("certificate_execution_exact", lean)
         self.assertIn("certificate_transition_exact", lean)
+
+
+    def test_128_bit_source_exports_compact_three_bit_certificate(self):
+        source = large_hidden_source()
+        quotient = construct_symbolic_quotient(source)
+        certificate = construct_lean_certificate(source, quotient)
+        self.assertEqual((source.width, certificate.rank), (128, 3))
+        self.assertEqual(certificate.basis_rows, (0b100, 0b010, 0b001))
+        self.assertEqual(certificate.right_inverse_rows[:3], (0b100, 0b010, 0b001))
+        self.assertEqual(certificate.right_inverse_rows[3:], (0,) * 125)
+        self.assertEqual(certificate.observer_decoder, (0b100, 0b010, 0b001))
+        self.assertEqual(sum(len(row) for row in certificate.future_witnesses), 3)
+        self.assertTrue(verify_lean_certificate(source, certificate))
+        wire = encode_lean_certificate(source, certificate)
+        self.assertLess(len(wire), 10_000)
+        self.assertLess(len(render_lean_certificate(source, certificate)), 100_000)
 
 
 if __name__ == "__main__":
