@@ -489,7 +489,7 @@ def _case(index: str, values: list[str], default: str) -> str:
     return expression
 
 
-def _bit_vector(bits: int, width: int, index: str) -> str:
+def _bit_vector_body(bits: int, width: int, index: str) -> str:
     expression = "(0 : F2)"
     for i in reversed(range(width)):
         if (bits >> i) & 1:
@@ -497,8 +497,12 @@ def _bit_vector(bits: int, width: int, index: str) -> str:
     return expression
 
 
+def _bit_vector(bits: int, width: int, index: str) -> str:
+    return f"fun {index} => {_bit_vector_body(bits, width, index)}"
+
+
 def _lean_matrix(rows: tuple[int, ...], columns: int) -> str:
-    row_terms = [_bit_vector(bits, columns, "j") for bits in rows]
+    row_terms = [_bit_vector_body(bits, columns, "j") for bits in rows]
     return f"fun i j => {_case('i', row_terms, '(0 : F2)')}"
 
 
