@@ -515,7 +515,7 @@ def render_lean_certificate(
     """Render packet data as a Lean module whose Boolean check is by_decide."""
     if not verify_lean_certificate(source, certificate):
         raise ValueError("cannot render an invalid Lean certificate")
-    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*", namespace):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*", namespace):
         raise ValueError("invalid Lean namespace")
 
     n = source.width
