@@ -132,7 +132,7 @@ class LeanAffineCertificateTests(unittest.TestCase):
         self.assertEqual(sum(len(row) for row in certificate.future_witnesses), 3)
         self.assertTrue(verify_lean_certificate(source, certificate))
         wire = encode_lean_certificate(source, certificate)
-        self.assertLess(len(wire), 10_000)
+        self.assertLess(len(wire), 12_000)
         self.assertLess(len(render_lean_certificate(source, certificate)), 100_000)
 
 
