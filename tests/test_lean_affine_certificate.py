@@ -40,7 +40,7 @@ class LeanAffineCertificateTests(unittest.TestCase):
         self.assertEqual(
             certificate.future_witnesses,
             (
-                (((0,), 0, 1), ((), 0, 1)),
+                (((), 0, 1), ((0,), 0, 1)),
                 (((), 0, 1),),
             ),
         )
